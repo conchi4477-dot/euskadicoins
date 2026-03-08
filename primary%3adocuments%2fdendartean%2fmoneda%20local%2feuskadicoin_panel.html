@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EuskadiCoin — Panel Público</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #060E1F; color: #E8F0FE; font-family: Georgia, serif; min-height: 100vh; }
+
+  #header { background: linear-gradient(135deg, #0A1628, #0D2144, #0A1628); border-bottom: 2px solid #1B3A6B; padding: 20px 16px 16px; }
+  #logo-row { display: flex; align-items: center; gap: 12; margin-bottom: 16px; }
+  #logo-icon { background: linear-gradient(135deg, #E8820C, #F5A843); border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 0 20px rgba(232,130,12,0.5); flex-shrink: 0; }
+  #logo-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .header-sub { font-size: 10px; letter-spacing: 0.2em; color: #64B5F6; text-transform: uppercase; }
+  .header-title { font-size: 20px; font-weight: bold; color: #fff; }
+
+  #stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 4px; }
+  .stat-label { font-size: 9px; color: #8BA3C7; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2px; }
+  .stat-value { font-size: 20px; font-weight: bold; font-family: monospace; }
+
+  #ticker-wrap { overflow: hidden; background: #0A1628; border-top: 1px solid #1E3A5F; border-bottom: 1px solid #1E3A5F; padding: 6px 0; }
+  #ticker { display: inline-block; white-space: nowrap; font-size: 11px; color: #64B5F6; font-family: monospace; letter-spacing: 0.05em; }
+
+  #body { padding: 16px; }
+
+  #premio { background: linear-gradient(135deg, #1B1000, #2D1A00); border: 1px solid #5C3A00; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+  #premio-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .premio-trophy { font-size: 32px; }
+  .premio-badge { font-size: 9px; color: #F5A843; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 3px; }
+  .premio-title { font-size: 14px; font-weight: bold; color: #FFD700; }
+  .premio-sub { font-size: 11px; color: #A07020; margin-top: 2px; }
+  #cierre { background: #2D1A00; border: 1px solid #F5A843; border-radius: 8px; padding: 8px 14px; text-align: center; display: inline-block; }
+  .cierre-label { font-size: 9px; color: #F5A843; }
+  .cierre-date { font-size: 16px; font-weight: bold; color: #FFD700; font-family: monospace; }
+
+  .rank-label { font-size: 10px; color: #64B5F6; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 10px; }
+  #ranking { display: flex; flex-direction: column; gap: 8px; }
+
+  .muni-card { border-radius: 10px; padding: 12px 14px; cursor: pointer; position: relative; overflow: hidden; transition: all 0.2s; border: 1px solid #1E3A5F; background: #0D1829; }
+  .muni-card.top3 { background: linear-gradient(135deg, #1A1200, #140E00); border-color: #3D2A00; }
+  .muni-glow { position: absolute; top: 0; left: 0; height: 100%; pointer-events: none; transition: width 0.8s ease; }
+  .muni-row { display: flex; align-items: center; gap: 10px; position: relative; }
+  .muni-pos { width: 32px; text-align: center; font-size: 22px; flex-shrink: 0; }
+  .muni-pos.num { font-size: 13px; color: #4A6080; font-family: monospace; }
+  .muni-info { flex: 1; min-width: 0; }
+  .muni-name { font-size: 15px; font-weight: bold; color: #C8D8F0; }
+  .muni-name.gold { color: #FFD700; }
+  .muni-coin { font-size: 10px; font-family: monospace; }
+  .muni-right { text-align: right; flex-shrink: 0; }
+  .muni-score { font-size: 17px; font-weight: bold; font-family: monospace; color: #8BAED4; }
+  .muni-score.gold { color: #FFD700; }
+  .muni-score-label { font-size: 9px; color: #4A6080; }
+  .muni-coins { font-size: 12px; font-family: monospace; color: #C8D8F0; }
+  .muni-pop { font-size: 9px; color: #4A6080; }
+  .muni-trend { font-size: 12px; color: #4ADE80; font-family: monospace; }
+  .bar-wrap { background: #0A1628; border-radius: 4px; height: 6px; overflow: hidden; margin-top: 8px; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+
+  .muni-detail { margin-top: 12px; padding-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .detail-box { background: #0A1628; border-radius: 8px; padding: 10px 12px; }
+  .detail-label { font-size: 9px; color: #64B5F6; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+  .detail-value { font-size: 16px; font-weight: bold; font-family: monospace; }
+
+  #footer { border-top: 1px solid #1E3A5F; margin-top: 24px; padding-top: 14px; font-size: 9px; color: #3A5A80; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div id="logo-row">
+    <div id="logo-icon">₿</div>
+    <div>
+      <div class="header-sub">Red de Monedas Locales · Euskadi</div>
+      <div class="header-title">EuskadiCoin — Panel Público en Vivo</div>
+    </div>
+  </div>
+  <div id="stats">
+    <div><div class="stat-label">Total en circulación</div><div class="stat-value" style="color:#E8820C" id="s-total">—</div></div>
+    <div><div class="stat-label">Municipios activos</div><div class="stat-value" style="color:#64B5F6">10</div></div>
+    <div><div class="stat-label">Transacciones hoy</div><div class="stat-value" style="color:#4ADE80" id="s-txn">12.847</div></div>
+    <div><div class="stat-label">Cashback generado</div><div class="stat-value" style="color:#F472B6" id="s-cash">€38.420</div></div>
+  </div>
+</div>
+<div id="ticker-wrap"><div id="ticker"></div></div>
+
+<div id="body">
+  <div id="premio">
+    <div id="premio-top">
+      <div class="premio-trophy">🏆</div>
+      <div>
+        <div class="premio-badge">Competición Anual · Gobierno Vasco</div>
+        <div class="premio-title">Premio Mayor Uso Per Cápita — 2026</div>
+        <div class="premio-sub">Ranking por coins / habitantes censados</div>
+      </div>
+    </div>
+    <div id="cierre"><div class="cierre-label">CIERRE RANKING</div><div class="cierre-date">31 DIC 2026</div></div>
+  </div>
+
+  <div class="rank-label">— Clasificación por proporción de habitantes —</div>
+  <div id="ranking"></div>
+
+  <div id="footer">
+    🔗 Datos auditables en blockchain · Trazabilidad pública total · Actualización cada 2 segundos<br>
+    Euskaldendak · Red LocalCoins Euskadi · 2026
+  </div>
+</div>
+
+<script>
+const DATA = [
+  { name:"Donostia", coin:"DonostiCoin", pop:186665, coins:2840000, trend:4.2, color:"#0066CC", emoji:"🏙️" },
+  { name:"Bilbo",    coin:"BilboCoin",   pop:345821, coins:4920000, trend:2.8, color:"#E8820C", emoji:"🌉" },
+  { name:"Gasteiz",  coin:"GasteizCoin", pop:254634, coins:3210000, trend:6.1, color:"#00A86B", emoji:"🏛️" },
+  { name:"Irun",     coin:"IrunCoin",    pop:61766,  coins:980000,  trend:8.4, color:"#9B2335", emoji:"🏔️" },
+  { name:"Barakaldo",coin:"BarakaldoCoin",pop:99987, coins:1340000, trend:3.3, color:"#6B21A8", emoji:"⚙️" },
+  { name:"Getxo",    coin:"GetxoCoin",   pop:78345,  coins:1180000, trend:5.7, color:"#0891B2", emoji:"⛵" },
+  { name:"Eibar",    coin:"EibarCoin",   pop:26891,  coins:490000,  trend:11.2,color:"#DC2626", emoji:"⚽" },
+  { name:"Azpeitia", coin:"AzpeitiaCoin",pop:14789,  coins:298000,  trend:14.6,color:"#D97706", emoji:"⛪" },
+  { name:"Deba",     coin:"DebaCoin",    pop:5423,   coins:124000,  trend:18.3,color:"#059669", emoji:"🌊" },
+  { name:"Zarautz",  coin:"ZarauzCoin",  pop:23012,  coins:398000,  trend:9.8, color:"#7C3AED", emoji:"🏄" },
+];
+
+let selected = null;
+let txn = 12847;
+let cash = 38420;
+
+function fmt(n) {
+  if (n>=1000000) return (n/1000000).toFixed(2)+"M";
+  if (n>=1000) return (n/1000).toFixed(0)+"K";
+  return n.toString();
+}
+function score(d) { return (d.coins/d.pop)*1000; }
+
+function render() {
+  const ranked = [...DATA].sort((a,b)=>score(b)-score(a));
+  const total = DATA.reduce((s,m)=>s+m.coins,0);
+  const maxS = score(ranked[0]);
+
+  document.getElementById("s-total").textContent = fmt(total);
+  document.getElementById("s-txn").textContent = txn.toLocaleString("es-ES");
+  document.getElementById("s-cash").textContent = "€"+cash.toLocaleString("es-ES");
+
+  // Ticker
+  const tickerText = ranked.map((m,i)=>`${i+1}. ${m.coin}: ${fmt(m.coins)} · ${score(m).toFixed(1)} coins/hab`).join("   ·   ");
+  document.getElementById("ticker").textContent = tickerText+"   ·   "+tickerText;
+
+  // Ranking
+  const medals = ["🥇","🥈","🥉"];
+  const container = document.getElementById("ranking");
+  container.innerHTML = "";
+
+  ranked.forEach((m, i) => {
+    const s = score(m);
+    const pct = (s/maxS)*100;
+    const isTop3 = i<3;
+    const isSel = selected===m.name;
+
+    const card = document.createElement("div");
+    card.className = "muni-card" + (isTop3?" top3":"");
+    if(isSel) { card.style.background=`linear-gradient(135deg,${m.color}22,${m.color}11)`; card.style.borderColor=m.color; }
+
+    const glow = document.createElement("div");
+    glow.className = "muni-glow";
+    glow.style.width = pct+"%";
+    glow.style.background = `linear-gradient(90deg,${m.color}15,transparent)`;
+    card.appendChild(glow);
+
+    const row = document.createElement("div");
+    row.className = "muni-row";
+
+    // Position
+    const pos = document.createElement("div");
+    pos.className = "muni-pos" + (isTop3?"":" num");
+    pos.textContent = isTop3 ? medals[i] : "#"+(i+1);
+    row.appendChild(pos);
+
+    // Info
+    const info = document.createElement("div");
+    info.className = "muni-info";
+    info.innerHTML = `<div style="display:flex;align-items:center;gap:6px"><span style="font-size:16px">${m.emoji}</span><div><div class="muni-name${isTop3?' gold':''}">${m.name}</div><div class="muni-coin" style="color:${m.color}">${m.coin}</div></div></div>`;
+    row.appendChild(info);
+
+    // Trend
+    const trend = document.createElement("div");
+    trend.style.textAlign="right";
+    trend.innerHTML = `<div class="muni-trend">↑+${m.trend}%</div><div class="muni-pop">7 días</div>`;
+    row.appendChild(trend);
+
+    // Score
+    const right = document.createElement("div");
+    right.className = "muni-right";
+    right.innerHTML = `<div class="muni-score${isTop3?' gold':''}">${s.toFixed(1)}</div><div class="muni-score-label">coins/hab</div>`;
+    row.appendChild(right);
+
+    card.appendChild(row);
+
+    // Bar
+    const barWrap = document.createElement("div");
+    barWrap.className = "bar-wrap";
+    const bar = document.createElement("div");
+    bar.className = "bar-fill";
+    bar.style.width = pct+"%";
+    bar.style.background = `linear-gradient(90deg,${m.color},${m.color}66)`;
+    if(isTop3) bar.style.boxShadow = `0 0 6px ${m.color}88`;
+    barWrap.appendChild(bar);
+    card.appendChild(barWrap);
+
+    // Detail
+    if(isSel) {
+      const detail = document.createElement("div");
+      detail.className = "muni-detail";
+      detail.style.borderTop = `1px solid ${m.color}44`;
+      const items = [
+        {l:"Comercios adheridos", v:Math.floor(m.pop/45)},
+        {l:"Cashback generado", v:"€"+fmt(m.coins*0.1)},
+        {l:"Wallets activas", v:fmt(Math.floor(m.pop*0.31))},
+        {l:"Tendencia semanal", v:"+"+m.trend+"%"},
+      ];
+      items.forEach(it=>{
+        const box = document.createElement("div");
+        box.className = "detail-box";
+        box.innerHTML = `<div class="detail-label">${it.l}</div><div class="detail-value" style="color:${m.color}">${it.v}</div>`;
+        detail.appendChild(box);
+      });
+      card.appendChild(detail);
+    }
+
+    card.addEventListener("click", ()=>{ selected = isSel?null:m.name; render(); });
+    container.appendChild(card);
+  });
+}
+
+// Live updates
+setInterval(()=>{
+  DATA.forEach(m=>{ m.coins += Math.floor(Math.random()*600+100); });
+  txn += Math.floor(Math.random()*8+1);
+  cash += Math.floor(Math.random()*60+10);
+  render();
+}, 2000);
+
+// Ticker scroll
+let tickerOffset = 0;
+setInterval(()=>{
+  tickerOffset -= 1;
+  const el = document.getElementById("ticker");
+  const w = el.scrollWidth/2;
+  if(Math.abs(tickerOffset)>=w) tickerOffset=0;
+  el.style.transform = `translateX(${tickerOffset}px)`;
+}, 30);
+
+render();
+</script>
+</body>
+</html>
